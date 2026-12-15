@@ -1,6 +1,7 @@
 import pandas as pd
 from pathlib import Path
-
+import random 
+import time 
 
 
 def tour_length(tour, d: pd.DataFrame) -> float:
@@ -56,3 +57,83 @@ diff = lengths[best] - checkpoint_length
 pct_diff = (diff / checkpoint_length) * 100 if checkpoint_length != 0 else 0.0
 print(f"Rozwiązanie solvera: {checkpoint_length}")
 print(f"Różnica (NN - solver): {diff:+.4f} ({pct_diff:+.2f}%)")
+
+
+def swap(s, i, j):
+    s2 = s.copy()
+    s2[i], s2[j] = s[j], s[i]
+    return s2
+
+def insert(s, i, j):
+    if i < j:
+        s2 = s[:i] + s[i+1:j+1] + [s[i]] + s[j+1:]
+    else:
+        s2 = s[:j] + [s[i]] + s[j:i] + s[i+1:]
+    return s2
+
+def invert(s, i, j):
+    s2 = s[:i] + list(reversed(s[i:j+1])) + s[j+1:]
+    return s2
+
+s = [1, 2, 3, 4, 5, 6]
+print(swap(s, 2, 3))
+print(invert(s, 1, 4))
+print(insert(s, 1, 3))
+
+
+def neighbourhood(s, move):
+    n = len(s)
+    if move == "insert":
+        for i in range(n):
+            for j in range(n):
+                if i != j:
+                    yield insert(s, i, j)
+    elif move == "swap":
+        for i in range(n-1):
+            for j in range(i+1, n):
+                yield swap(s, i, j)
+    else:
+        for i in range(n-1):
+            for j in range(i+1, n):
+                yield invert(s, i, j)
+
+        
+            
+def hill_climbing(s, d, move):
+    current = s
+    current_len = tour_length(current, d)
+    while True: 
+        better = None
+        for neighbour in neighbourhood(current, move):
+            if tour_length(neighbour, d) < tour_length(current, d):
+                better = neighbour
+                break
+        if better is None:
+            return current, tour_length(current, d)
+        else:
+            current = better
+            
+
+def ihc(d, move, k):
+    best = None
+    best_len = None 
+    for _ in range(k):
+        start = random.sample(list(d.index), len(d))            
+        tour, length = hill_climbing(start, d, move)
+        if best is None or length < best_len:
+            best = tour
+            best_len = length
+    return best, best_len  
+
+
+random.seed(1)
+
+for start_nr in range(1, 6):        # 5 różnych startów
+    start = random.sample(list(df.index), len(df))
+    print(f"Start {start_nr}: długość {tour_length(start, df)}")
+
+    for move in ["swap", "insert", "invert"]:
+        t0 = time.time()
+        tour, length = hill_climbing(start, df, move)
+        t = time.time() - t0
+        print(f"   {move:7} {length:6.0f}   {t:.2f} s")
