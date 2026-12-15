@@ -1,4 +1,7 @@
 import pandas as pd
+from pathlib import Path
+
+
 
 def tour_length(tour, d: pd.DataFrame) -> float:
     if len(tour) < 2:
@@ -25,28 +28,31 @@ def nearest_neighbor(d: pd.DataFrame, start, wejscie) -> list:
 
 
 wejscie = input("Nr instancji: ")
-df = pd.read_excel(f"D:/agh/sem5/intel_obliczeniowa/zaj1/Dane_TSP_{wejscie}.xlsx", index_col=0)
+
+BASE_DIR = Path(__file__).resolve().parent
+df = pd.read_excel(BASE_DIR / f"Dane_TSP_{wejscie}.xlsx", index_col=0)
+
 df = df.apply(pd.to_numeric, errors="coerce").fillna(0)
 wejscie = int(wejscie)
 df = df.iloc[:wejscie, :wejscie]
 
 lengths = []
 tours = []
-for start_city in range(2, wejscie+1):
+for start_city in range(1, wejscie+1):
     tour = nearest_neighbor(df, start_city, wejscie)
     tours.append(tour)
     length = tour_length(tour, df)
     lengths.append(length)
 
-print("Najlepsza trasa NN:", tours[lengths.index(min(lengths))])
-pd.Series(tours[lengths.index(min(lengths))]).to_clipboard(index=False)
-print(f"Długość najlepszej trasy NN (start={lengths.index(min(lengths))}): {lengths[lengths.index(min(lengths))]}")
+best = lengths.index(min(lengths))
+print("Najlepsza trasa NN:", tours[best])
+pd.Series(tours[best]).to_clipboard(index=False)
+print(f"Długość najlepszej trasy NN (start={tours[best][0]}): {lengths[best]}")
 print(f"Długość średniej trasy NN: {sum(lengths)/len(lengths)}")
-print(f"Długość najdłuższej trasy NN: {lengths[lengths.index(max(lengths))]}")
+print(f"Długość najdłuższej trasy NN: {max(lengths)}")
 
-checkpoint_length = int(input("Długość z solvera: ")) 
-
-diff = length - checkpoint_length
+checkpoint_length = int(input("Długość z solvera: "))
+diff = lengths[best] - checkpoint_length
 pct_diff = (diff / checkpoint_length) * 100 if checkpoint_length != 0 else 0.0
 print(f"Rozwiązanie solvera: {checkpoint_length}")
 print(f"Różnica (NN - solver): {diff:+.4f} ({pct_diff:+.2f}%)")

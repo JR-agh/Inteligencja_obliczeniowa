@@ -1,4 +1,7 @@
 import pandas as pd
+from pathlib import Path
+
+
 
 def tour_length(tour, d: pd.DataFrame) -> float:
     if len(tour) < 2:
@@ -23,12 +26,15 @@ def nearest_neighbor(d: pd.DataFrame, start) -> list:
 
     return trasa
 
-df = pd.read_excel("D:/agh/sem5/intel_obliczeniowa/zaj1/Przykład_TSP_29.xlsx", index_col=0)
+
+
+BASE_DIR = Path(__file__).resolve().parent
+df = pd.read_excel(BASE_DIR / "Przykład_TSP_29.xlsx", index_col=0)
 df = df.apply(pd.to_numeric, errors="coerce").fillna(0)
 df = df.iloc[:29, :29]
-start_city = 1
 tour = nearest_neighbor(df, 1)
 length = tour_length(tour, df)
+best_city = 1
 for start_city in range(2, 30):
     tour_temp = nearest_neighbor(df, start_city)
     length_temp = tour_length(tour_temp, df)
