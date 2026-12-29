@@ -29,7 +29,7 @@ def nearest_neighbor(d: pd.DataFrame, start) -> list:
 
 
 BASE_DIR = Path(__file__).resolve().parent
-df = pd.read_excel(BASE_DIR / "Przykład_TSP_29.xlsx", index_col=0)
+df = pd.read_excel(BASE_DIR / "Dane_TSP_29.xlsx", index_col=0)
 df = df.apply(pd.to_numeric, errors="coerce").fillna(0)
 df = df.iloc[:29, :29]
 tour = nearest_neighbor(df, 1)
